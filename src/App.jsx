@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { useState, useEffect, useRef, useCallback, cloneElement } from "react";
+import { motion, AnimatePresence, useScroll, useTransform, useInView } from "framer-motion";
 
 /* ===== Data ===== */
 const models = [
@@ -49,11 +49,15 @@ const features = [
 ];
 
 /* ===== Gallery SVG Illustrations ===== */
-function FrontFacadeSVG() {
+/* ===== Front Facade SVG with 5 Construction Phases ===== */
+function FrontFacadeSVG({ phase = 5 }) {
+  const pv = (p) => ({
+    initial: { opacity: 0, y: 20, scale: 0.95 },
+    animate: { opacity: p <= phase ? 1 : 0, y: p <= phase ? 0 : 20, scale: p <= phase ? 1 : 0.95 },
+    transition: { duration: 0.7, delay: (p - 1) * 0.25, ease: [0.16, 1, 0.3, 1] },
+  });
   return (
     <svg viewBox="0 0 400 300" fill="none" style={{width:'100%',height:'100%'}}>
-      {/* Sky gradient */}
-      <rect width="400" height="300" fill="url(#sky)" />
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#1a1a2e" />
@@ -76,55 +80,56 @@ function FrontFacadeSVG() {
           <stop offset="100%" stopColor="#0d0d0d" />
         </linearGradient>
       </defs>
-      {/* Ground */}
-      <rect x="0" y="240" width="400" height="60" fill="url(#ground)" />
-      {/* Main house body */}
-      <rect x="80" y="140" width="240" height="100" rx="2" fill="url(#wall)" stroke="#333" strokeWidth="1" />
-      {/* Roof */}
-      <polygon points="60,140 200,70 340,140" fill="url(#roof)" stroke="#a33d34" strokeWidth="1" />
-      {/* Roof overhang shadow */}
-      <line x1="65" y1="140" x2="335" y2="140" stroke="rgba(0,0,0,0.3)" strokeWidth="3" />
-      {/* Windows */}
-      <rect x="100" y="160" width="50" height="55" rx="2" fill="url(#glass)" opacity="0.4" stroke="#444" strokeWidth="1" />
-      <line x1="125" y1="160" x2="125" y2="215" stroke="#444" strokeWidth="1" />
-      <line x1="100" y1="187" x2="150" y2="187" stroke="#444" strokeWidth="1" />
-      <rect x="250" y="160" width="50" height="55" rx="2" fill="url(#glass)" opacity="0.4" stroke="#444" strokeWidth="1" />
-      <line x1="275" y1="160" x2="275" y2="215" stroke="#444" strokeWidth="1" />
-      <line x1="250" y1="187" x2="300" y2="187" stroke="#444" strokeWidth="1" />
-      {/* Door */}
-      <rect x="175" y="175" width="50" height="65" rx="2" fill="#3a3a4a" stroke="#555" strokeWidth="1" />
-      <circle cx="216" cy="210" r="2" fill="#d4a373" />
-      {/* Door arch */}
-      <path d="M175 185 Q200 165 225 185" fill="none" stroke="#d4a373" strokeWidth="1" />
-      {/* Lanai/patio */}
-      <rect x="80" y="228" width="240" height="12" rx="2" fill="#2a2a3a" stroke="#444" strokeWidth="1" />
-      {/* Pillars */}
-      <rect x="85" y="228" width="6" height="12" fill="#3a3a4a" />
-      <rect x="309" y="228" width="6" height="12" fill="#3a3a4a" />
-      {/* Solar panels on roof */}
-      <rect x="160" y="90" width="80" height="20" rx="1" fill="#1a3a5c" opacity="0.6" stroke="#2a5a8c" strokeWidth="1" />
-      <line x1="180" y1="90" x2="180" y2="110" stroke="#2a5a8c" strokeWidth="0.5" />
-      <line x1="200" y1="90" x2="200" y2="110" stroke="#2a5a8c" strokeWidth="0.5" />
-      <line x1="220" y1="90" x2="220" y2="110" stroke="#2a5a8c" strokeWidth="0.5" />
-      {/* Trees */}
-      <circle cx="45" cy="215" r="25" fill="#1a3a1a" opacity="0.6" />
-      <rect x="43" y="235" width="4" height="15" fill="#2a2a2a" />
-      <circle cx="355" cy="220" r="20" fill="#1a3a1a" opacity="0.5" />
-      <rect x="353" y="235" width="4" height="12" fill="#2a2a2a" />
-      {/* Stars */}
-      <circle cx="50" cy="30" r="1" fill="#fff" opacity="0.6" />
-      <circle cx="120" cy="45" r="0.8" fill="#fff" opacity="0.4" />
-      <circle cx="300" cy="25" r="1.2" fill="#fff" opacity="0.5" />
-      <circle cx="350" cy="55" r="0.7" fill="#fff" opacity="0.3" />
-      <circle cx="180" cy="35" r="0.9" fill="#fff" opacity="0.5" />
-      {/* Moon */}
-      <circle cx="330" cy="40" r="12" fill="#d4a373" opacity="0.4" />
-      <circle cx="335" cy="37" r="10" fill="url(#sky)" opacity="0.6" />
-      {/* Path */}
-      <rect x="190" y="240" width="20" height="40" fill="#2a2a2a" rx="2" />
-      {/* Garden plants */}
-      <circle cx="95" cy="235" r="5" fill="#1a4a1a" opacity="0.5" />
-      <circle cx="310" cy="238" r="4" fill="#1a4a1a" opacity="0.5" />
+      {/* Phase 1 — Foundation & Sky */}
+      <motion.g {...pv(1)}>
+        <rect width="400" height="300" fill="url(#sky)" />
+        <rect x="0" y="240" width="400" height="60" fill="url(#ground)" />
+        <rect x="190" y="240" width="20" height="40" fill="#2a2a2a" rx="2" />
+      </motion.g>
+      {/* Phase 2 — Walls & Structure */}
+      <motion.g {...pv(2)}>
+        <rect x="80" y="140" width="240" height="100" rx="2" fill="url(#wall)" stroke="#333" strokeWidth="1" />
+        <rect x="80" y="228" width="240" height="12" rx="2" fill="#2a2a3a" stroke="#444" strokeWidth="1" />
+        <rect x="85" y="228" width="6" height="12" fill="#3a3a4a" />
+        <rect x="309" y="228" width="6" height="12" fill="#3a3a4a" />
+      </motion.g>
+      {/* Phase 3 — Roof */}
+      <motion.g {...pv(3)}>
+        <polygon points="60,140 200,70 340,140" fill="url(#roof)" stroke="#a33d34" strokeWidth="1" />
+        <line x1="65" y1="140" x2="335" y2="140" stroke="rgba(0,0,0,0.3)" strokeWidth="3" />
+      </motion.g>
+      {/* Phase 4 — Windows & Doors */}
+      <motion.g {...pv(4)}>
+        <rect x="100" y="160" width="50" height="55" rx="2" fill="url(#glass)" opacity="0.4" stroke="#444" strokeWidth="1" />
+        <line x1="125" y1="160" x2="125" y2="215" stroke="#444" strokeWidth="1" />
+        <line x1="100" y1="187" x2="150" y2="187" stroke="#444" strokeWidth="1" />
+        <rect x="250" y="160" width="50" height="55" rx="2" fill="url(#glass)" opacity="0.4" stroke="#444" strokeWidth="1" />
+        <line x1="275" y1="160" x2="275" y2="215" stroke="#444" strokeWidth="1" />
+        <line x1="250" y1="187" x2="300" y2="187" stroke="#444" strokeWidth="1" />
+        <rect x="175" y="175" width="50" height="65" rx="2" fill="#3a3a4a" stroke="#555" strokeWidth="1" />
+        <circle cx="216" cy="210" r="2" fill="#d4a373" />
+        <path d="M175 185 Q200 165 225 185" fill="none" stroke="#d4a373" strokeWidth="1" />
+      </motion.g>
+      {/* Phase 5 — Details & Decor */}
+      <motion.g {...pv(5)}>
+        <rect x="160" y="90" width="80" height="20" rx="1" fill="#1a3a5c" opacity="0.6" stroke="#2a5a8c" strokeWidth="1" />
+        <line x1="180" y1="90" x2="180" y2="110" stroke="#2a5a8c" strokeWidth="0.5" />
+        <line x1="200" y1="90" x2="200" y2="110" stroke="#2a5a8c" strokeWidth="0.5" />
+        <line x1="220" y1="90" x2="220" y2="110" stroke="#2a5a8c" strokeWidth="0.5" />
+        <circle cx="45" cy="215" r="25" fill="#1a3a1a" opacity="0.6" />
+        <rect x="43" y="235" width="4" height="15" fill="#2a2a2a" />
+        <circle cx="355" cy="220" r="20" fill="#1a3a1a" opacity="0.5" />
+        <rect x="353" y="235" width="4" height="12" fill="#2a2a2a" />
+        <circle cx="50" cy="30" r="1" fill="#fff" opacity="0.6" />
+        <circle cx="120" cy="45" r="0.8" fill="#fff" opacity="0.4" />
+        <circle cx="300" cy="25" r="1.2" fill="#fff" opacity="0.5" />
+        <circle cx="350" cy="55" r="0.7" fill="#fff" opacity="0.3" />
+        <circle cx="180" cy="35" r="0.9" fill="#fff" opacity="0.5" />
+        <circle cx="330" cy="40" r="12" fill="#d4a373" opacity="0.4" />
+        <circle cx="335" cy="37" r="10" fill="url(#sky)" opacity="0.6" />
+        <circle cx="95" cy="235" r="5" fill="#1a4a1a" opacity="0.5" />
+        <circle cx="310" cy="238" r="4" fill="#1a4a1a" opacity="0.5" />
+      </motion.g>
     </svg>
   );
 }
@@ -510,6 +515,30 @@ const stats = [
   { value: 4, suffix: "★", label: "Average Rating" },
 ];
 
+/* ===== Testimonials Data ===== */
+const testimonials = [
+  {
+    quote: "Our Tulay home is everything we dreamed of. The open-plan layout brings our family together, and the garden court is where our kids play every afternoon. Hindi kami nagkamali na dito tumira.",
+    name: "Santos Family",
+    location: "Silang, Cavite",
+  },
+  {
+    quote: "The cross-ventilation is incredible — we barely use our air conditioning even during summer. The sliding glass doors to the lanai make our small home feel so much bigger. Sulit na sulit!",
+    name: "Reyes Family",
+    location: "Santa Rosa, Laguna",
+  },
+  {
+    quote: "We chose Modern Filipino Homes because they understand how Filipinos actually live. Three generations under one roof, and everyone has their own space. The quality of construction is outstanding.",
+    name: "Dela Cruz Family",
+    location: "General Trias, Cavite",
+  },
+  {
+    quote: "From the first site visit to turnover, the team was incredibly professional. Our Dakila home with the rooftop terrace is our sanctuary. Every detail — from the solar panels to the smart home features — was worth it.",
+    name: "Gonzales Family",
+    location: "Nuvali, Laguna",
+  },
+];
+
 /* ===== Magnetic Button (cursor-following) ===== */
 function MagneticButton({ children, className = "", href, onClick, style = {} }) {
   const ref = useRef(null);
@@ -699,40 +728,66 @@ function ArchitectureSection() {
   );
 }
 
+/* ===== Construction Reveal: SVG builds from ground up as you scroll ===== */
+function ConstructionReveal({ children, delay = 0 }) {
+  const ref = useRef(null);
+  const [phase, setPhase] = useState(0);
+  const isInView = useInView(ref, { once: true, margin: "0px 0px -50px 0px" });
+
+  useEffect(() => {
+    if (!isInView) return;
+    const phases = [1, 2, 3, 4, 5];
+    const timeouts = phases.map((p, i) =>
+      setTimeout(() => setPhase(p), (i * 300) + delay * 1000)
+    );
+    return () => timeouts.forEach(clearTimeout);
+  }, [isInView, delay]);
+
+  const progress = isInView ? Math.min(phase / 5, 1) : 0;
+
+  return (
+    <div ref={ref} className="gallery-build-container">
+      <motion.div
+        className="gallery-svg-wrapper"
+        initial={{ clipPath: 'inset(100% 0 0 0)' }}
+        animate={isInView ? { clipPath: 'inset(0% 0 0 0)' } : { clipPath: 'inset(100% 0 0 0)' }}
+        transition={{ duration: 1.2, delay: delay + 0.3, ease: [0.16, 1, 0.3, 1] }}
+      >
+        {cloneElement(children, { phase })}
+      </motion.div>
+      {/* Construction progress line */}
+      <motion.div
+        className="gallery-build-line"
+        style={{ top: `${(1 - progress) * 100}%` }}
+      />
+      {/* Warm glow at build line */}
+      <div className={`gallery-build-glow ${isInView ? 'active' : ''}`} />
+      {/* Phase indicator */}
+      {phase > 0 && (
+        <div className={`gallery-build-phase ${isInView ? 'visible' : ''}`}>
+          {phase < 5 ? `Phase ${phase}/5` : 'Complete'}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ===== Animated Gallery SVG with building reveal ===== */
 function AnimatedGalleryItem({ SvgComponent, label, delay }) {
   return (
     <motion.div
       className="gallery-item"
-      initial={{ opacity: 0, y: 40, scale: 0.95 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, margin: "-5%" }}
-      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{
-        scale: 1.03,
-        boxShadow: "0 8px 32px rgba(199,81,70,0.2)",
-        borderColor: "var(--accent)",
-      }}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.6, delay }}
+      whileHover={{ scale: 1.02 }}
     >
-      <motion.div
-        className="gallery-svg-wrapper"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, delay: delay + 0.2 }}
-      >
+      <ConstructionReveal delay={delay}>
         <SvgComponent />
-      </motion.div>
-      <div className="gallery-label">
-        <span>{label}</span>
-      </div>
-      {/* Shine effect on hover */}
-      <motion.div
-        className="gallery-shine"
-        initial={{ opacity: 0 }}
-        whileHover={{ opacity: 1 }}
-        transition={{ duration: 0.3 }}
-      />
+      </ConstructionReveal>
+      <div className="gallery-label">{label}</div>
+      <div className="gallery-shine" />
     </motion.div>
   );
 }
@@ -1072,7 +1127,7 @@ function Models() {
         <div className="models-grid">
           {models.map((model, i) => (
             <TiltCard key={model.id}
-              className={`model-card ${model.featured ? "featured" : ""}`}
+              className={`model-card glass ${model.featured ? "featured" : ""}`}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -1115,10 +1170,9 @@ function Features() {
       </div>
 
       <div className="features-grid">
-        {features.map((f, i) => (
-          <motion.div
+        {features.map((f, i) => (            <motion.div
             key={i}
-            className="feature-card"
+            className={`feature-card glass ${i === 0 ? 'border-glow' : ''}`}
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -1187,6 +1241,100 @@ function Stats() {
         {stats.map((stat, i) => (
           <StatCard key={i} value={stat.value} suffix={stat.suffix} label={stat.label} delay={0.1 * i} />
         ))}
+      </div>
+    </section>
+  );
+}
+
+/* ===== Testimonials Section (Premium Carousel) ===== */
+function Testimonials() {
+  const [current, setCurrent] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const autoRef = useRef(null);
+
+  const goTo = (i) => {
+    setDirection(i > current ? 1 : -1);
+    setCurrent(i);
+  };
+
+  const next = () => {
+    setDirection(1);
+    setCurrent((p) => (p + 1) % testimonials.length);
+  };
+
+  const prev = () => {
+    setDirection(-1);
+    setCurrent((p) => (p - 1 + testimonials.length) % testimonials.length);
+  };
+
+  // Auto-rotate every 5s
+  useEffect(() => {
+    const t = setInterval(next, 5000);
+    return () => clearInterval(t);
+  }, []);
+
+  const variants = {
+    enter: (dir) => ({ x: dir > 0 ? 300 : -300, opacity: 0 }),
+    center: { x: 0, opacity: 1 },
+    exit: (dir) => ({ x: dir > 0 ? -300 : 300, opacity: 0 }),
+  };
+
+  return (
+    <section className="section testimonials-section" id="testimonials">
+      <div className="section-header reveal">
+        <div className="section-eyebrow">Testimonials</div>
+        <h2 className="section-title">What Our <span className="accent-text">Families</span> Say</h2>
+        <p className="section-desc">
+          Hear from Filipino families who found their dream home with us.
+        </p>
+      </div>
+
+      <div className="testimonials-container">
+        <button className="testimonial-arrow testimonial-arrow-left" onClick={prev} aria-label="Previous">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+
+        <div className="testimonial-track">
+          <div className="testimonial-quote-mark" aria-hidden="true">"</div>
+          <AnimatePresence mode="wait" custom={direction}>
+            <motion.div
+              key={current}
+              custom={direction}
+              variants={variants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="testimonial-card"
+            >
+              <p className="testimonial-quote">"{testimonials[current].quote}"</p>
+              <div className="testimonial-author">
+                <div className="testimonial-avatar">
+                  {testimonials[current].name.charAt(0)}
+                </div>
+                <div>
+                  <strong className="testimonial-name">{testimonials[current].name}</strong>
+                  <span className="testimonial-location">{testimonials[current].location}</span>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <button className="testimonial-arrow testimonial-arrow-right" onClick={next} aria-label="Next">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
+        <div className="testimonial-dots">
+          {testimonials.map((_, i) => (
+            <button
+              key={i}
+              className={`testimonial-dot ${i === current ? 'active' : ''}`}
+              onClick={() => goTo(i)}
+              aria-label={`Go to testimonial ${i + 1}`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -1400,6 +1548,7 @@ export default function App() {
       <Features />
       <Gallery />
       <Stats />
+      <Testimonials />
       <Contact />
       <Footer />
     </>
