@@ -48,14 +48,25 @@ const features = [
   { icon: Icons.lock, title: "Secure Communities", desc: "Gated developments with 24/7 security, CCTV, and well-lit pedestrian paths." },
 ];
 
+/* ===== Shared Phase Animation Helper ===== */
+const phaseAnim = (p, phase, { y = 15, scale = 0.97 } = {}) => ({
+  initial: { opacity: 0, y, scale },
+  animate: {
+    opacity: p <= phase ? 1 : 0,
+    y: p <= phase ? 0 : y,
+    scale: p <= phase ? 1 : scale,
+  },
+  transition: {
+    duration: 0.7,
+    delay: (p - 1) * 0.25,
+    ease: [0.16, 1, 0.3, 1],
+  },
+});
+
 /* ===== Gallery SVG Illustrations ===== */
 /* ===== Front Facade SVG with 5 Construction Phases ===== */
 function FrontFacadeSVG({ phase = 5 }) {
-  const pv = (p) => ({
-    initial: { opacity: 0, y: 20, scale: 0.95 },
-    animate: { opacity: p <= phase ? 1 : 0, y: p <= phase ? 0 : 20, scale: p <= phase ? 1 : 0.95 },
-    transition: { duration: 0.7, delay: (p - 1) * 0.25, ease: [0.16, 1, 0.3, 1] },
-  });
+
   return (
     <svg viewBox="0 0 400 300" fill="none" style={{width:'100%',height:'100%'}}>
       <defs>
@@ -81,25 +92,25 @@ function FrontFacadeSVG({ phase = 5 }) {
         </linearGradient>
       </defs>
       {/* Phase 1 — Foundation & Sky */}
-      <motion.g {...pv(1)}>
+      <motion.g {...phaseAnim(1, phase, { y: 20, scale: 0.95 })}>
         <rect width="400" height="300" fill="url(#sky)" />
         <rect x="0" y="240" width="400" height="60" fill="url(#ground)" />
         <rect x="190" y="240" width="20" height="40" fill="#2a2a2a" rx="2" />
       </motion.g>
       {/* Phase 2 — Walls & Structure */}
-      <motion.g {...pv(2)}>
+      <motion.g {...phaseAnim(2, phase, { y: 20, scale: 0.95 })}>
         <rect x="80" y="140" width="240" height="100" rx="2" fill="url(#wall)" stroke="#333" strokeWidth="1" />
         <rect x="80" y="228" width="240" height="12" rx="2" fill="#2a2a3a" stroke="#444" strokeWidth="1" />
         <rect x="85" y="228" width="6" height="12" fill="#3a3a4a" />
         <rect x="309" y="228" width="6" height="12" fill="#3a3a4a" />
       </motion.g>
       {/* Phase 3 — Roof */}
-      <motion.g {...pv(3)}>
+      <motion.g {...phaseAnim(3, phase, { y: 20, scale: 0.95 })}>
         <polygon points="60,140 200,70 340,140" fill="url(#roof)" stroke="#a33d34" strokeWidth="1" />
         <line x1="65" y1="140" x2="335" y2="140" stroke="rgba(0,0,0,0.3)" strokeWidth="3" />
       </motion.g>
       {/* Phase 4 — Windows & Doors */}
-      <motion.g {...pv(4)}>
+      <motion.g {...phaseAnim(4, phase, { y: 20, scale: 0.95 })}>
         <rect x="100" y="160" width="50" height="55" rx="2" fill="url(#glass)" opacity="0.4" stroke="#444" strokeWidth="1" />
         <line x1="125" y1="160" x2="125" y2="215" stroke="#444" strokeWidth="1" />
         <line x1="100" y1="187" x2="150" y2="187" stroke="#444" strokeWidth="1" />
@@ -111,7 +122,7 @@ function FrontFacadeSVG({ phase = 5 }) {
         <path d="M175 185 Q200 165 225 185" fill="none" stroke="#d4a373" strokeWidth="1" />
       </motion.g>
       {/* Phase 5 — Details & Decor */}
-      <motion.g {...pv(5)}>
+      <motion.g {...phaseAnim(5, phase, { y: 20, scale: 0.95 })}>
         <rect x="160" y="90" width="80" height="20" rx="1" fill="#1a3a5c" opacity="0.6" stroke="#2a5a8c" strokeWidth="1" />
         <line x1="180" y1="90" x2="180" y2="110" stroke="#2a5a8c" strokeWidth="0.5" />
         <line x1="200" y1="90" x2="200" y2="110" stroke="#2a5a8c" strokeWidth="0.5" />
@@ -135,21 +146,16 @@ function FrontFacadeSVG({ phase = 5 }) {
 }
 
 function LivingRoomSVG({ phase = 5 }) {
-  const pv = (p) => ({
-    initial: { opacity: 0, y: 15, scale: 0.97 },
-    animate: { opacity: p <= phase ? 1 : 0, y: p <= phase ? 0 : 15, scale: p <= phase ? 1 : 0.97 },
-    transition: { duration: 0.7, delay: (p - 1) * 0.25, ease: [0.16, 1, 0.3, 1] },
-  });
   return (
     <svg viewBox="0 0 400 300" fill="none" style={{width:'100%',height:'100%'}}>
       {/* Phase 1 — Room & Floor */}
-      <motion.g {...pv(1)}>
+      <motion.g {...phaseAnim(1, phase)}>
         <rect width="400" height="300" fill="#16161e" />
         <rect x="0" y="220" width="400" height="80" fill="#1e1e28" />
         <line x1="0" y1="220" x2="400" y2="220" stroke="#2a2a3a" strokeWidth="1" />
       </motion.g>
       {/* Phase 2 — Back wall & Window */}
-      <motion.g {...pv(2)}>
+      <motion.g {...phaseAnim(2, phase)}>
         <rect x="20" y="60" width="360" height="160" rx="2" fill="#1a1a24" stroke="#2a2a3a" strokeWidth="1" />
         <rect x="40" y="80" width="200" height="120" rx="2" fill="#0d2a3a" opacity="0.5" stroke="#333" strokeWidth="1" />
         <line x1="140" y1="80" x2="140" y2="200" stroke="#333" strokeWidth="0.5" />
@@ -157,7 +163,7 @@ function LivingRoomSVG({ phase = 5 }) {
         <circle cx="120" cy="110" r="12" fill="#d4a373" opacity="0.3" />
       </motion.g>
       {/* Phase 3 — Sofa & Coffee Table */}
-      <motion.g {...pv(3)}>
+      <motion.g {...phaseAnim(3, phase)}>
         <rect x="260" y="160" width="110" height="55" rx="4" fill="#2a2a3e" stroke="#3a3a4e" strokeWidth="1" />
         <rect x="270" y="150" width="90" height="65" rx="4" fill="#2a2a3e" stroke="#3a3a4e" strokeWidth="1" />
         <rect x="280" y="155" width="35" height="20" rx="3" fill="#c75146" opacity="0.5" />
@@ -167,14 +173,14 @@ function LivingRoomSVG({ phase = 5 }) {
         <rect x="346" y="203" width="4" height="17" fill="#2a2a3a" />
       </motion.g>
       {/* Phase 4 — Lamp & Plant */}
-      <motion.g {...pv(4)}>
+      <motion.g {...phaseAnim(4, phase)}>
         <line x1="370" y1="130" x2="370" y2="220" stroke="#555" strokeWidth="2" />
         <path d="M360 130 Q370 120 380 130" fill="#2a2a3a" stroke="#444" strokeWidth="1" />
         <circle cx="50" cy="215" r="12" fill="#1a3a1a" opacity="0.6" />
         <rect x="48" y="215" width="4" height="10" fill="#2a2a2a" />
       </motion.g>
       {/* Phase 5 — Art & Rug */}
-      <motion.g {...pv(5)}>
+      <motion.g {...phaseAnim(5, phase)}>
         <rect x="275" y="80" width="80" height="55" rx="2" fill="#1a1a2e" stroke="#333" strokeWidth="1" />
         <circle cx="315" cy="105" r="12" fill="#c75146" opacity="0.3" />
         <circle cx="315" cy="105" r="6" fill="#d4a373" opacity="0.3" />
@@ -185,25 +191,20 @@ function LivingRoomSVG({ phase = 5 }) {
 }
 
 function BedroomSVG({ phase = 5 }) {
-  const pv = (p) => ({
-    initial: { opacity: 0, y: 15, scale: 0.97 },
-    animate: { opacity: p <= phase ? 1 : 0, y: p <= phase ? 0 : 15, scale: p <= phase ? 1 : 0.97 },
-    transition: { duration: 0.7, delay: (p - 1) * 0.25, ease: [0.16, 1, 0.3, 1] },
-  });
   return (
     <svg viewBox="0 0 400 300" fill="none" style={{width:'100%',height:'100%'}}>
       {/* Phase 1 — Room & Floor */}
-      <motion.g {...pv(1)}>
+      <motion.g {...phaseAnim(1, phase)}>
         <rect width="400" height="300" fill="#14141e" />
         <rect x="0" y="230" width="400" height="70" fill="#1c1c26" />
         <line x1="0" y1="230" x2="400" y2="230" stroke="#2a2a3a" strokeWidth="1" />
       </motion.g>
       {/* Phase 2 — Headboard Wall */}
-      <motion.g {...pv(2)}>
+      <motion.g {...phaseAnim(2, phase)}>
         <rect x="20" y="80" width="360" height="150" rx="2" fill="#1a1a22" stroke="#2a2a3a" strokeWidth="1" />
       </motion.g>
       {/* Phase 3 — Bed & Bedding */}
-      <motion.g {...pv(3)}>
+      <motion.g {...phaseAnim(3, phase)}>
         <rect x="60" y="160" width="160" height="65" rx="4" fill="#2a2a3e" stroke="#3a3a4e" strokeWidth="1" />
         <rect x="60" y="140" width="160" height="25" rx="4" fill="#2a2a3e" stroke="#3a3a4e" strokeWidth="1" />
         <rect x="70" y="150" width="30" height="18" rx="4" fill="#3a3a4e" />
@@ -211,7 +212,7 @@ function BedroomSVG({ phase = 5 }) {
         <rect x="75" y="172" width="130" height="48" rx="2" fill="#c75146" opacity="0.3" />
       </motion.g>
       {/* Phase 4 — Side Tables & Window */}
-      <motion.g {...pv(4)}>
+      <motion.g {...phaseAnim(4, phase)}>
         <rect x="30" y="185" width="25" height="35" rx="2" fill="#2a2a3a" stroke="#3a3a4a" strokeWidth="1" />
         <rect x="225" y="185" width="25" height="35" rx="2" fill="#2a2a3a" stroke="#3a3a4a" strokeWidth="1" />
         <rect x="34" y="175" width="17" height="10" rx="3" fill="#d4a373" opacity="0.4" />
@@ -221,7 +222,7 @@ function BedroomSVG({ phase = 5 }) {
         <line x1="265" y1="150" x2="375" y2="150" stroke="#333" strokeWidth="0.5" />
       </motion.g>
       {/* Phase 5 — Curtains, Rug & Glow */}
-      <motion.g {...pv(5)}>
+      <motion.g {...phaseAnim(5, phase)}>
         <rect x="260" y="90" width="15" height="125" fill="#2a2a3e" opacity="0.5" />
         <rect x="365" y="90" width="15" height="125" fill="#2a2a3e" opacity="0.5" />
         <rect x="50" y="218" width="180" height="15" rx="3" fill="#3a2a2a" opacity="0.3" />
@@ -233,22 +234,17 @@ function BedroomSVG({ phase = 5 }) {
 }
 
 function GardenSVG({ phase = 5 }) {
-  const pv = (p) => ({
-    initial: { opacity: 0, y: 15, scale: 0.97 },
-    animate: { opacity: p <= phase ? 1 : 0, y: p <= phase ? 0 : 15, scale: p <= phase ? 1 : 0.97 },
-    transition: { duration: 0.7, delay: (p - 1) * 0.25, ease: [0.16, 1, 0.3, 1] },
-  });
   return (
     <svg viewBox="0 0 400 300" fill="none" style={{width:'100%',height:'100%'}}>
       {/* Phase 1 — Sky & Ground */}
-      <motion.g {...pv(1)}>
+      <motion.g {...phaseAnim(1, phase)}>
         <rect width="400" height="300" fill="#0d1a0d" />
         <rect width="400" height="140" fill="#0a121a" />
         <rect x="0" y="140" width="400" height="160" fill="#0f1a0f" />
         <line x1="0" y1="140" x2="400" y2="140" stroke="#1a2a1a" strokeWidth="1" />
       </motion.g>
       {/* Phase 2 — Glass Door & Frame */}
-      <motion.g {...pv(2)}>
+      <motion.g {...phaseAnim(2, phase)}>
         <rect x="120" y="60" width="160" height="120" rx="2" fill="#0d2a3a" opacity="0.4" stroke="#2a3a4a" strokeWidth="1" />
         <line x1="200" y1="60" x2="200" y2="180" stroke="#2a3a4a" strokeWidth="0.5" />
         <rect x="120" y="60" width="80" height="120" fill="#0d2a3a" opacity="0.2" />
@@ -256,14 +252,14 @@ function GardenSVG({ phase = 5 }) {
         <rect x="115" y="55" width="170" height="5" fill="#2a2a2a" />
       </motion.g>
       {/* Phase 3 — Lanai & Path */}
-      <motion.g {...pv(3)}>
+      <motion.g {...phaseAnim(3, phase)}>
         <rect x="100" y="55" width="200" height="4" fill="#1a1a1a" />
         <rect x="110" y="58" width="6" height="182" fill="#2a2a3a" />
         <rect x="284" y="58" width="6" height="182" fill="#2a2a3a" />
         <rect x="185" y="180" width="30" height="80" fill="#1a1a1a" rx="3" />
       </motion.g>
       {/* Phase 4 — Plants & Flowers */}
-      <motion.g {...pv(4)}>
+      <motion.g {...phaseAnim(4, phase)}>
         <circle cx="50" cy="200" r="30" fill="#0a2a0a" opacity="0.7" />
         <circle cx="60" cy="185" r="20" fill="#0d2a0d" opacity="0.6" />
         <circle cx="340" cy="190" r="35" fill="#0a2a0a" opacity="0.7" />
@@ -278,7 +274,7 @@ function GardenSVG({ phase = 5 }) {
         <rect x="320" y="225" width="2" height="7" fill="#1a3a1a" transform="rotate(8,321,228)" />
       </motion.g>
       {/* Phase 5 — Lights, Furniture & Fence */}
-      <motion.g {...pv(5)}>
+      <motion.g {...phaseAnim(5, phase)}>
         <line x1="150" y1="55" x2="150" y2="70" stroke="#555" strokeWidth="0.5" />
         <circle cx="150" cy="73" r="3" fill="#d4a373" opacity="0.4" />
         <line x1="250" y1="55" x2="250" y2="70" stroke="#555" strokeWidth="0.5" />
@@ -299,21 +295,16 @@ function GardenSVG({ phase = 5 }) {
 }
 
 function KitchenSVG({ phase = 5 }) {
-  const pv = (p) => ({
-    initial: { opacity: 0, y: 15, scale: 0.97 },
-    animate: { opacity: p <= phase ? 1 : 0, y: p <= phase ? 0 : 15, scale: p <= phase ? 1 : 0.97 },
-    transition: { duration: 0.7, delay: (p - 1) * 0.25, ease: [0.16, 1, 0.3, 1] },
-  });
   return (
     <svg viewBox="0 0 400 300" fill="none" style={{width:'100%',height:'100%'}}>
       {/* Phase 1 — Room & Floor */}
-      <motion.g {...pv(1)}>
+      <motion.g {...phaseAnim(1, phase)}>
         <rect width="400" height="300" fill="#151520" />
         <rect x="0" y="230" width="400" height="70" fill="#1c1c28" />
         <line x1="0" y1="230" x2="400" y2="230" stroke="#2a2a3a" strokeWidth="1" />
       </motion.g>
       {/* Phase 2 — Wall & Cabinets */}
-      <motion.g {...pv(2)}>
+      <motion.g {...phaseAnim(2, phase)}>
         <rect x="20" y="60" width="360" height="170" rx="2" fill="#1a1a24" stroke="#2a2a3a" strokeWidth="1" />
         <rect x="30" y="65" width="160" height="55" rx="2" fill="#2a2a3e" stroke="#3a3a4e" strokeWidth="1" />
         <line x1="110" y1="65" x2="110" y2="120" stroke="#3a3a4e" strokeWidth="0.5" />
@@ -323,7 +314,7 @@ function KitchenSVG({ phase = 5 }) {
         <rect x="270" y="80" width="3" height="20" rx="1" fill="#555" />
       </motion.g>
       {/* Phase 3 — Counter & Appliances */}
-      <motion.g {...pv(3)}>
+      <motion.g {...phaseAnim(3, phase)}>
         <rect x="20" y="160" width="360" height="10" rx="1" fill="#2a2a3a" />
         <rect x="20" y="170" width="360" height="60" fill="#1e1e2e" />
         <rect x="40" y="162" width="55" height="25" rx="3" fill="#1a2a3a" stroke="#3a4a5a" strokeWidth="1" />
@@ -334,7 +325,7 @@ function KitchenSVG({ phase = 5 }) {
         <rect x="115" y="125" width="50" height="30" rx="2" fill="#2a2a3e" stroke="#3a3a4e" strokeWidth="1" />
       </motion.g>
       {/* Phase 4 — Island & Stools */}
-      <motion.g {...pv(4)}>
+      <motion.g {...phaseAnim(4, phase)}>
         <rect x="240" y="175" width="110" height="55" rx="4" fill="#2a2a3e" stroke="#3a3a4e" strokeWidth="1" />
         <rect x="240" y="173" width="110" height="5" rx="1" fill="#3a3a4e" />
         <rect x="245" y="225" width="4" height="15" fill="#555" />
@@ -343,7 +334,7 @@ function KitchenSVG({ phase = 5 }) {
         <rect x="332" y="215" width="10" height="10" rx="2" fill="#2a2a3e" />
       </motion.g>
       {/* Phase 5 — Window, Pots & Lights */}
-      <motion.g {...pv(5)}>
+      <motion.g {...phaseAnim(5, phase)}>
         <rect x="35" y="30" width="65" height="30" rx="2" fill="#0d2a3a" opacity="0.4" stroke="#333" strokeWidth="1" />
         <line x1="170" y1="60" x2="170" y2="75" stroke="#555" strokeWidth="0.5" />
         <circle cx="170" cy="78" r="5" fill="none" stroke="#555" strokeWidth="1" />
@@ -359,21 +350,16 @@ function KitchenSVG({ phase = 5 }) {
 }
 
 function TerraceSVG({ phase = 5 }) {
-  const pv = (p) => ({
-    initial: { opacity: 0, y: 15, scale: 0.97 },
-    animate: { opacity: p <= phase ? 1 : 0, y: p <= phase ? 0 : 15, scale: p <= phase ? 1 : 0.97 },
-    transition: { duration: 0.7, delay: (p - 1) * 0.25, ease: [0.16, 1, 0.3, 1] },
-  });
   return (
     <svg viewBox="0 0 400 300" fill="none" style={{width:'100%',height:'100%'}}>
       {/* Phase 1 — Night Sky & Mountains */}
-      <motion.g {...pv(1)}>
+      <motion.g {...phaseAnim(1, phase)}>
         <rect width="400" height="300" fill="#0d0d1a" />
         <path d="M0 220 L60 160 L120 200 L180 140 L240 190 L300 130 L350 170 L400 150 L400 300 L0 300Z" fill="#12121e" />
         <path d="M0 230 L50 180 L100 210 L160 160 L220 200 L280 155 L340 190 L400 170 L400 300 L0 300Z" fill="#0f0f1a" />
       </motion.g>
       {/* Phase 2 — Floor & Railing */}
-      <motion.g {...pv(2)}>
+      <motion.g {...phaseAnim(2, phase)}>
         <rect x="60" y="200" width="280" height="15" rx="2" fill="#1a1a24" stroke="#2a2a3a" strokeWidth="1" />
         <rect x="60" y="200" width="3" height="30" fill="#3a3a4a" />
         <rect x="337" y="200" width="3" height="30" fill="#3a3a4a" />
@@ -385,7 +371,7 @@ function TerraceSVG({ phase = 5 }) {
         ))}
       </motion.g>
       {/* Phase 3 — Furniture */}
-      <motion.g {...pv(3)}>
+      <motion.g {...phaseAnim(3, phase)}>
         <rect x="90" y="207" width="50" height="18" rx="3" fill="#2a2a3e" stroke="#3a3a4e" strokeWidth="1" />
         <rect x="95" y="204" width="40" height="5" rx="2" fill="#c75146" opacity="0.4" />
         <rect x="160" y="210" width="40" height="6" rx="1" fill="#2a2a3a" />
@@ -393,7 +379,7 @@ function TerraceSVG({ phase = 5 }) {
         <rect x="195" y="216" width="3" height="10" fill="#3a3a4a" />
       </motion.g>
       {/* Phase 4 — Plants & String Lights */}
-      <motion.g {...pv(4)}>
+      <motion.g {...phaseAnim(4, phase)}>
         <path d="M240 225 L245 210 L255 210 L260 225Z" fill="#c75146" opacity="0.5" />
         <circle cx="250" cy="205" r="8" fill="#1a3a1a" opacity="0.6" />
         <path d="M270 225 L274 213 L284 213 L288 225Z" fill="#c75146" opacity="0.4" />
@@ -406,7 +392,7 @@ function TerraceSVG({ phase = 5 }) {
         <circle cx="300" cy="193" r="3" fill="#d4a373" opacity="0.6" />
       </motion.g>
       {/* Phase 5 — Stars & Moon */}
-      <motion.g {...pv(5)}>
+      <motion.g {...phaseAnim(5, phase)}>
         <circle cx="50" cy="30" r="1.5" fill="#fff" opacity="0.5" />
         <circle cx="120" cy="50" r="1" fill="#fff" opacity="0.4" />
         <circle cx="200" cy="25" r="1.2" fill="#fff" opacity="0.6" />
@@ -423,15 +409,10 @@ function TerraceSVG({ phase = 5 }) {
 }
 
 function BathroomSVG({ phase = 5 }) {
-  const pv = (p) => ({
-    initial: { opacity: 0, y: 15, scale: 0.97 },
-    animate: { opacity: p <= phase ? 1 : 0, y: p <= phase ? 0 : 15, scale: p <= phase ? 1 : 0.97 },
-    transition: { duration: 0.7, delay: (p - 1) * 0.25, ease: [0.16, 1, 0.3, 1] },
-  });
   return (
     <svg viewBox="0 0 400 300" fill="none" style={{width:'100%',height:'100%'}}>
       {/* Phase 1 — Room & Tiles */}
-      <motion.g {...pv(1)}>
+      <motion.g {...phaseAnim(1, phase)}>
         <rect width="400" height="300" fill="#141420" />
         <rect x="20" y="60" width="360" height="180" rx="2" fill="#1a1a26" stroke="#2a2a3a" strokeWidth="1" />
         <line x1="20" y1="120" x2="380" y2="120" stroke="#222230" strokeWidth="0.5" />
@@ -441,12 +422,12 @@ function BathroomSVG({ phase = 5 }) {
         <line x1="290" y1="60" x2="290" y2="240" stroke="#222230" strokeWidth="0.5" />
       </motion.g>
       {/* Phase 2 — Floor */}
-      <motion.g {...pv(2)}>
+      <motion.g {...phaseAnim(2, phase)}>
         <rect x="0" y="240" width="400" height="60" fill="#1c1c28" />
         <line x1="0" y1="240" x2="400" y2="240" stroke="#2a2a3a" strokeWidth="1" />
       </motion.g>
       {/* Phase 3 — Vanity & Sink */}
-      <motion.g {...pv(3)}>
+      <motion.g {...phaseAnim(3, phase)}>
         <rect x="150" y="80" width="100" height="80" rx="4" fill="#1a2a3a" stroke="#3a3a4a" strokeWidth="1" />
         <rect x="155" y="85" width="90" height="70" rx="3" fill="#0d2a3a" opacity="0.4" />
         <rect x="120" y="165" width="160" height="10" rx="1" fill="#2a2a3e" />
@@ -455,7 +436,7 @@ function BathroomSVG({ phase = 5 }) {
         <path d="M165 167 L165 155 L175 155" fill="none" stroke="#555" strokeWidth="2" strokeLinecap="round" />
       </motion.g>
       {/* Phase 4 — Toilet & Shower */}
-      <motion.g {...pv(4)}>
+      <motion.g {...phaseAnim(4, phase)}>
         <rect x="280" y="180" width="55" height="40" rx="10" fill="#2a2a3e" stroke="#3a3a4e" strokeWidth="1" />
         <rect x="290" y="173" width="35" height="12" rx="4" fill="#2a2a3e" stroke="#3a3a4e" strokeWidth="1" />
         <rect x="30" y="140" width="70" height="70" rx="2" fill="rgba(199,81,70,0.04)" stroke="#2a2a3a" strokeWidth="1" strokeDasharray="3 3" />
@@ -466,7 +447,7 @@ function BathroomSVG({ phase = 5 }) {
         <circle cx="57" cy="125" r="1" fill="#4fc3f7" opacity="0.2" />
       </motion.g>
       {/* Phase 5 — Towel Rack & Window */}
-      <motion.g {...pv(5)}>
+      <motion.g {...phaseAnim(5, phase)}>
         <line x1="250" y1="80" x2="310" y2="80" stroke="#555" strokeWidth="1.5" />
         <rect x="255" y="80" width="15" height="25" rx="2" fill="#2a2a3e" opacity="0.5" />
         <rect x="310" y="85" width="45" height="40" rx="2" fill="#0d2a3a" opacity="0.4" stroke="#333" strokeWidth="1" />
@@ -478,22 +459,17 @@ function BathroomSVG({ phase = 5 }) {
 }
 
 function CommunitySVG({ phase = 5 }) {
-  const pv = (p) => ({
-    initial: { opacity: 0, y: 15, scale: 0.97 },
-    animate: { opacity: p <= phase ? 1 : 0, y: p <= phase ? 0 : 15, scale: p <= phase ? 1 : 0.97 },
-    transition: { duration: 0.7, delay: (p - 1) * 0.25, ease: [0.16, 1, 0.3, 1] },
-  });
   return (
     <svg viewBox="0 0 400 300" fill="none" style={{width:'100%',height:'100%'}}>
       {/* Phase 1 — Sky & Ground */}
-      <motion.g {...pv(1)}>
+      <motion.g {...phaseAnim(1, phase)}>
         <rect width="400" height="300" fill="#0d0d1a" />
         <rect width="400" height="180" fill="#0f0f1a" />
         <rect x="0" y="200" width="400" height="100" fill="#111118" />
         <line x1="0" y1="200" x2="400" y2="200" stroke="#1a1a22" strokeWidth="1" />
       </motion.g>
       {/* Phase 2 — Houses 1 & 2 */}
-      <motion.g {...pv(2)}>
+      <motion.g {...phaseAnim(2, phase)}>
         <rect x="20" y="130" width="80" height="70" rx="2" fill="#1a1a24" stroke="#2a2a3a" strokeWidth="1" />
         <polygon points="15,130 60,100 105,130" fill="#c75146" opacity="0.7" stroke="#a33d34" strokeWidth="1" />
         <rect x="35" y="145" width="18" height="25" rx="1" fill="#0d2a3a" opacity="0.4" stroke="#333" strokeWidth="0.5" />
@@ -506,7 +482,7 @@ function CommunitySVG({ phase = 5 }) {
         <rect x="142" y="152" width="25" height="48" rx="1" fill="#2a2a3a" stroke="#3a3a4a" strokeWidth="1" />
       </motion.g>
       {/* Phase 3 — Featured House 3 */}
-      <motion.g {...pv(3)}>
+      <motion.g {...phaseAnim(3, phase)}>
         <rect x="210" y="100" width="90" height="100" rx="2" fill="#1e1e28" stroke="#333" strokeWidth="1" />
         <polygon points="205,100 255,70 305,100" fill="#c75146" opacity="0.8" stroke="#a33d34" strokeWidth="1" />
         <rect x="222" y="115" width="20" height="25" rx="1" fill="#0d2a3a" opacity="0.5" stroke="#333" strokeWidth="0.5" />
@@ -520,7 +496,7 @@ function CommunitySVG({ phase = 5 }) {
         <rect x="350" y="150" width="20" height="50" rx="1" fill="#2a2a3a" stroke="#3a3a4a" strokeWidth="1" />
       </motion.g>
       {/* Phase 4 — Trees */}
-      <motion.g {...pv(4)}>
+      <motion.g {...phaseAnim(4, phase)}>
         <circle cx="50" cy="180" r="18" fill="#0a2a0a" opacity="0.5" />
         <rect x="48" y="195" width="4" height="15" fill="#1a1a1a" />
         <circle cx="200" cy="190" r="15" fill="#0a2a0a" opacity="0.4" />
@@ -529,7 +505,7 @@ function CommunitySVG({ phase = 5 }) {
         <rect x="368" y="195" width="4" height="12" fill="#1a1a1a" />
       </motion.g>
       {/* Phase 5 — Road, Sidewalk, Lamps, Stars & Moon */}
-      <motion.g {...pv(5)}>
+      <motion.g {...phaseAnim(5, phase)}>
         <rect x="0" y="225" width="400" height="50" fill="#14141c" />
         <line x1="0" y1="250" x2="400" y2="250" stroke="#d4a373" strokeWidth="0.5" strokeDasharray="10 10" opacity="0.3" />
         <rect x="0" y="220" width="400" height="5" fill="#1a1a24" />
