@@ -24,13 +24,28 @@ const models = [
   },
 ];
 
+/* ===== Custom SVG Icon Set ===== */
+const Icons = {
+  sun: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>,
+  leaf: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.9C15.5 4.9 17 3.5 19 2c1 2 2 4.5 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>,
+  umbrella: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12a10 10 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/></svg>,
+  zap: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+  home: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+  lock: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>,
+  diamond: <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M5 0L10 5L5 10L0 5Z"/></svg>,
+  mail: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 4 10 8 10-8"/></svg>,
+  github: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>,
+  phone: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+  mapPin: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>,
+};
+
 const features = [
-  { icon: "☀️", title: "Tropical Design", desc: "Cross-ventilation and deep overhangs keep homes cool naturally in the Philippine climate." },
-  { icon: "🌿", title: "Sustainable Materials", desc: "Locally-sourced bamboo, coconut lumber, and eco-friendly concrete alternatives." },
-  { icon: "☂️", title: "Weather Ready", desc: "Engineered for typhoon season with reinforced roofing and elevated foundations." },
-  { icon: "⚡", title: "Energy Efficient", desc: "Solar-ready roofs, LED lighting, and optimal insulation for reduced energy costs." },
-  { icon: "🏡", title: "Indoor-Outdoor Flow", desc: "Sliding glass walls open to lanai and garden spaces — modern Filipino living at its best." },
-  { icon: "🔒", title: "Secure Communities", desc: "Gated developments with 24/7 security, CCTV, and well-lit pedestrian paths." },
+  { icon: Icons.sun, title: "Tropical Design", desc: "Cross-ventilation and deep overhangs keep homes cool naturally in the Philippine climate." },
+  { icon: Icons.leaf, title: "Sustainable Materials", desc: "Locally-sourced bamboo, coconut lumber, and eco-friendly concrete alternatives." },
+  { icon: Icons.umbrella, title: "Weather Ready", desc: "Engineered for typhoon season with reinforced roofing and elevated foundations." },
+  { icon: Icons.zap, title: "Energy Efficient", desc: "Solar-ready roofs, LED lighting, and optimal insulation for reduced energy costs." },
+  { icon: Icons.home, title: "Indoor-Outdoor Flow", desc: "Sliding glass walls open to lanai and garden spaces — modern Filipino living at its best." },
+  { icon: Icons.lock, title: "Secure Communities", desc: "Gated developments with 24/7 security, CCTV, and well-lit pedestrian paths." },
 ];
 
 /* ===== Gallery SVG Illustrations ===== */
@@ -909,6 +924,17 @@ function Hero() {
   return (
     <section className="hero" id="hero">
       <div className="hero-bg" />
+      {/* Hero accent highlights */}
+      <div className="hero-accent-top" aria-hidden="true" />
+      <div className="hero-accent-corner" aria-hidden="true">
+        <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+          <rect x="10" y="10" width="100" height="100" rx="4" stroke="rgba(199,81,70,0.08)" strokeWidth="1" />
+          <rect x="20" y="20" width="80" height="80" rx="2" stroke="rgba(212,163,115,0.06)" strokeWidth="1" />
+          <rect x="30" y="30" width="60" height="60" rx="1" stroke="rgba(199,81,70,0.05)" strokeWidth="1" />
+          <circle cx="60" cy="60" r="2" fill="rgba(199,81,70,0.15)" />
+        </svg>
+      </div>
+      <div className="hero-accent-line" aria-hidden="true" />
       <div className="hero-content">
         <motion.div
           className="hero-tag"
@@ -917,6 +943,7 @@ function Hero() {
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         >
           <span className="hero-tag-dot" />
+          <span className="hero-tag-icon">{Icons.diamond}</span>
           Modern Living · Philippines
         </motion.div>
 
@@ -1017,8 +1044,7 @@ function About() {
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div className="about-visual-inner">
-            <div className="about-visual-icon">🏠</div>
+          <div className="about-visual-inner">              <div className="about-visual-icon">{Icons.home}</div>
             <p>A modern Filipino home with sliding glass walls opening to a tropical garden — indoor-outdoor living, reimagined.</p>
           </div>
         </motion.div>
@@ -1311,7 +1337,16 @@ function Footer() {
           <a href="#gallery">Gallery</a>
           <a href="#contact">Contact</a>
         </div>
-        <p>© 2026 Modern Filipino Homes. Designed with ❤️ for the Filipino family.</p>
+        <div className="footer-details">
+          <a href="mailto:houtaroudes@gmail.com" className="footer-contact-item">
+            {Icons.mail} houtaroudes@gmail.com
+          </a>
+          <a href="https://github.com/houtaroudes" target="_blank" rel="noopener" className="footer-contact-item">
+            {Icons.github} @houtaroudes
+          </a>
+        </div>
+        <p>Designed & built by HoutarouDes — pushing pixels, one commit at a time.</p>
+        <p style={{opacity:0.5}}>© 2026 Modern Filipino Homes</p>
       </div>
     </footer>
   );
