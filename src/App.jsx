@@ -927,64 +927,101 @@ function Navbar({ scrolled, activeSection }) {
 
 /* ===== Hero Section ===== */
 function Hero() {
+  const [houseIndex, setHouseIndex] = useState(0);
+  const heroSvgs = [FrontFacadeSVG, LivingRoomSVG, TerraceSVG, GardenSVG];
+  
+  useEffect(() => {
+    const t = setInterval(() => setHouseIndex(p => (p + 1) % heroSvgs.length), 4000);
+    return () => clearInterval(t);
+  }, []);
+
+  const HouseSvg = heroSvgs[houseIndex];
+
   return (
     <section className="hero" id="hero">
       <div className="hero-bg" />
       {/* Hero accent highlights */}
       <div className="hero-accent-top" aria-hidden="true" />
-      <div className="hero-accent-corner" aria-hidden="true">
-        <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
-          <rect x="10" y="10" width="100" height="100" rx="4" stroke="rgba(199,81,70,0.08)" strokeWidth="1" />
-          <rect x="20" y="20" width="80" height="80" rx="2" stroke="rgba(212,163,115,0.06)" strokeWidth="1" />
-          <rect x="30" y="30" width="60" height="60" rx="1" stroke="rgba(199,81,70,0.05)" strokeWidth="1" />
-          <circle cx="60" cy="60" r="2" fill="rgba(199,81,70,0.15)" />
-        </svg>
-      </div>
       <div className="hero-accent-line" aria-hidden="true" />
-      <div className="hero-content">
-        <motion.div
-          className="hero-tag"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <span className="hero-tag-dot" />
-          <span className="hero-tag-icon">{Icons.diamond}</span>
-          Modern Living · Philippines
-        </motion.div>
+      
+      {/* Hero layout: text left, house carousel right */}
+      <div className="hero-layout">
+        <div className="hero-content">
+          <motion.div
+            className="hero-tag"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <span className="hero-tag-dot" />
+            <span className="hero-tag-icon">{Icons.diamond}</span>
+            Modern Living · Philippines
+          </motion.div>
 
-        <SplitText
-          lines={[
-            { words: ["Minimalist", "Homes,"] },
-            { words: ["Designed", "for the"], accent: false },
-            { words: ["Modern", "Filipino"], accent: true },
-          ]}
-        />
+          <SplitText
+            lines={[
+              { words: ["Minimalist", "Homes,"] },
+              { words: ["Designed", "for the"], accent: false },
+              { words: ["Modern", "Filipino"], accent: true },
+            ]}
+          />
 
-        <motion.p
-          className="hero-desc"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        >
-          Thoughtfully designed homes that embrace the Filipino way of living — 
-          blending contemporary minimalism with tropical warmth, sustainable 
-          materials, and community-focused neighborhoods.
-        </motion.p>
+          <motion.p
+            className="hero-desc"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          >
+            Thoughtfully designed homes that embrace the Filipino way of living — 
+            blending contemporary minimalism with tropical warmth, sustainable 
+            materials, and community-focused neighborhoods.
+          </motion.p>
 
-        <motion.div
-          className="hero-actions"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 1, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <MagneticButton href="#models" className="btn btn-primary">
-            Explore Models →
-          </MagneticButton>
-          <MagneticButton href="#gallery" className="btn btn-ghost">
-            View Gallery
-          </MagneticButton>
-        </motion.div>
+          <motion.div
+            className="hero-actions"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 1, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <MagneticButton href="#models" className="btn btn-primary">
+              Explore Models →
+            </MagneticButton>
+            <MagneticButton href="#gallery" className="btn btn-ghost">
+              View Gallery
+            </MagneticButton>
+          </motion.div>
+        </div>
+
+        {/* MONO-style house carousel */}
+        <div className="hero-house-carousel">
+          <div className="hero-house-frame">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={houseIndex}
+                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, y: -20 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="hero-house-svg"
+              >
+                <HouseSvg />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <div className="hero-house-dots">
+            {heroSvgs.map((_, i) => (
+              <button
+                key={i}
+                className={`hero-house-dot ${i === houseIndex ? 'active' : ''}`}
+                onClick={() => setHouseIndex(i)}
+                aria-label={`View ${['Front Facade', 'Living Room', 'Terrace', 'Garden'][i]}`}
+              />
+            ))}
+          </div>
+          <div className="hero-house-label">
+            {['Front Facade', 'Living Room', 'Rooftop Terrace', 'Garden & Lanai'][houseIndex]}
+          </div>
+        </div>
       </div>
 
       <motion.div
@@ -1089,6 +1126,7 @@ function Models() {
               <span className="surface-price">{model.price}</span>
               <span className="surface-price-label">starting price</span>
             </div>
+            <a href="#contact" className="surface-cta">Inquire →</a>
           </motion.div>
         ))}
       </div>
@@ -1313,21 +1351,21 @@ function Contact() {
           </p>
           <div className="contact-details">
             <div className="contact-item">
-              <div className="icon">📍</div>
+              <div className="icon">{Icons.mapPin}</div>
               <div>
                 <strong style={{color:"var(--text)",display:"block",marginBottom:2}}>Office</strong>
                 <span>Metro Manila, Philippines</span>
               </div>
             </div>
             <div className="contact-item">
-              <div className="icon">📞</div>
+              <div className="icon">{Icons.phone}</div>
               <div>
                 <strong style={{color:"var(--text)",display:"block",marginBottom:2}}>Phone</strong>
                 <a href="tel:+639123456789">+63 (912) 345 6789</a>
               </div>
             </div>
             <div className="contact-item">
-              <div className="icon">✉️</div>
+              <div className="icon">{Icons.mail}</div>
               <div>
                 <strong style={{color:"var(--text)",display:"block",marginBottom:2}}>Email</strong>
                 <a href="mailto:hello@modernfilipinohomes.com">hello@modernfilipinohomes.com</a>
@@ -1386,7 +1424,9 @@ function Contact() {
                 animate={{ opacity: 1, scale: 1 }}
                 style={{ textAlign: "center", padding: "40px 20px" }}
               >
-                <div style={{ fontSize: "3rem", marginBottom: "12px" }}>🙏</div>
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{marginBottom:12}}>
+                  <path d="M20 6L9 17l-5-5"/>
+                </svg>
                 <h3 style={{ fontSize: "1.25rem", fontWeight: 700, marginBottom: "8px" }}>Maraming Salamat!</h3>
                 <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
                   Thank you for your interest! Our team will reach out to you within 24 hours 
