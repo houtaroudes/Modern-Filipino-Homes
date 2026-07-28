@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, cloneElement } from "react";
+import { useState, useEffect, useRef, cloneElement } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useInView } from "framer-motion";
 
 /* ===== Data ===== */
@@ -568,26 +568,29 @@ function MagneticButton({ children, className = "", href, onClick, style = {} })
 }
 
 /* ===== Tilt Card (3D perspective hover) ===== */
-function TiltCard({ children, className = "", style = {}, ...rest }) {
-  const ref = useRef(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const handleMouse = (e) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: -y * 15, y: x * 15 });
-  };
-  const reset = () => setTilt({ x: 0, y: 0 });
+/* ===== MONO-style Word-by-Word Scrolling Text ===== */
+function ScrollingText({ text, delay = 0.08 }) {
+  const words = text.split(' ');
   return (
-    <motion.div ref={ref} className={className} style={{ perspective: '1000px', ...style }}
-      onMouseMove={handleMouse} onMouseLeave={reset}
-      {...rest}
-      animate={{ rotateX: tilt.x, rotateY: tilt.y }}
-      transition={{ type: 'spring', stiffness: 200, damping: 20 }}>
-      {children}
-    </motion.div>
+    <div className="scrolling-text">
+      {words.map((word, i) => (
+        <span key={i} className="scrolling-word-wrapper">
+          <motion.span
+            className="scrolling-word"
+            initial={{ opacity: 0, y: 20, rotateX: -60 }}
+            whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+            viewport={{ once: true, margin: "-15%" }}
+            transition={{
+              duration: 0.5,
+              delay: i * delay,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -844,58 +847,6 @@ function useCountUp(target, duration = 2000) {
   return { count, ref };
 }
 
-/* ===== Particle Background ===== */
-function ParticleBackground() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const c = ref.current;
-    if (!c) return;
-    const ctx = c.getContext('2d');
-    let a, w, h, p = [];
-    const rs = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; };
-    rs();
-    const init = () => {
-      p = [];
-      const ct = Math.floor((w * h) / 15000);
-      for (let i = 0; i < ct; i++) {
-        p.push({
-          x: Math.random() * w, y: Math.random() * h,
-          r: Math.random() * 1.5 + 0.5,
-          dx: (Math.random() - 0.5) * 0.3,
-          dy: -Math.random() * 0.2 - 0.05,
-          o: Math.random() * 0.3 + 0.05,
-          ph: Math.random() * Math.PI * 2,
-        });
-      }
-    };
-    init();
-    const anim = (t) => {
-      ctx.clearRect(0, 0, w, h);
-      for (const q of p) {
-        q.x += q.dx;
-        q.y += q.dy;
-        const tw = 0.5 + 0.5 * Math.sin(t * 0.002 + q.ph);
-        ctx.globalAlpha = q.o * tw;
-        ctx.fillStyle = q.o > 0.15 ? '#c75146' : '#d4a373';
-        ctx.beginPath();
-        ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2);
-        ctx.fill();
-        if (q.y < -10 || q.x < -10 || q.x > w + 10) {
-          q.y = h + 5;
-          q.x = Math.random() * w;
-        }
-      }
-      ctx.globalAlpha = 1;
-      a = requestAnimationFrame(anim);
-    };
-    a = requestAnimationFrame(anim);
-    const hd = () => { rs(); init(); };
-    window.addEventListener('resize', hd);
-    return () => { cancelAnimationFrame(a); window.removeEventListener('resize', hd); };
-  }, []);
-  return <canvas ref={ref} style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', opacity: 0.6 }} aria-hidden="true" />;
-}
-
 /* ===== Split Text Animation (MONO-inspired) ===== */
 function SplitText({ lines, className = "" }) {
   return (
@@ -1109,49 +1060,37 @@ function About() {
 }
 
 /* ===== Models / Pricing ===== */
+/* ===== Surface Options (MONO-style pricing) ===== */
 function Models() {
-  const [selected, setSelected] = useState(null);
-
   return (
-    <section className="section-dark" id="models">
-      <div className="section-dark-inner">
-        <div className="section-header reveal">
-          <div className="section-eyebrow">Choose Your Home</div>
-          <h2 className="section-title">Our House Models</h2>
-          <p className="section-desc">
-            Three distinct designs, each crafted for modern Filipino living. 
-            From cozy starter homes to expansive family estates.
-          </p>
-        </div>
+    <section className="section surface-options" id="models">
+      <div className="section-header">
+        <div className="section-eyebrow">Surface Options</div>
+        <h2 className="section-title">Choose Your Home</h2>
+        <p className="section-desc">
+          Three distinct models, each crafted for modern Filipino living.
+        </p>
+      </div>
 
-        <div className="models-grid">
-          {models.map((model, i) => (
-            <TiltCard key={model.id}
-              className={`model-card glass ${model.featured ? "featured" : ""}`}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: i * 0.15, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="model-badge">{model.badge}</div>
-              <h3 className="model-name">{model.name}</h3>
-              <p className="model-desc">{model.desc}</p>
-              <div className="model-price">
-                <span className="price">{model.price}</span>
-                <span className="price-label">starting price</span>
-              </div>
-              <div className="model-specs">
-                <div className="model-spec"><span>Floor Area</span><span>{model.area}</span></div>
-                <div className="model-spec"><span>Bedrooms</span><span>{model.bedrooms}</span></div>
-                <div className="model-spec"><span>Bathrooms</span><span>{model.bathrooms}</span></div>
-                <div className="model-spec"><span>Lot Area</span><span>{model.specs.lot}</span></div>
-                <div className="model-spec"><span>Floors</span><span>{model.specs.floors}</span></div>
-                <div className="model-spec"><span>Parking</span><span>{model.specs.parking}</span></div>
-              </div>
-              <a href="#contact" className="model-cta">Inquire About {model.name}</a>
-            </TiltCard>
-          ))}
-        </div>
+      <div className="surface-grid">
+        {models.map((model, i) => (
+          <motion.div
+            key={model.id}
+            className={`surface-card ${model.featured ? "featured" : ""}`}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: i * 0.15, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="surface-label">{model.badge}</div>
+            <h3 className="surface-name">{model.name}</h3>
+            <p className="surface-desc">{model.desc}</p>
+            <div className="surface-price-row">
+              <span className="surface-price">{model.price}</span>
+              <span className="surface-price-label">starting price</span>
+            </div>
+          </motion.div>
+        ))}
       </div>
     </section>
   );
@@ -1536,19 +1475,44 @@ export default function App() {
   return (
     <>
       <Navbar scrolled={scrolled} activeSection={activeSection} />
-      <ParticleBackground />
       <ScrollProgress />
       <Hero />
-      <div className="section-divider" />
+      
+      {/* MONO-style statement */}
+      <section className="section mono-statement">
+        <ScrollingText
+          text="Sustainable Architecture. Built for the Modern Filipino."
+          delay={0.08}
+        />
+      </section>
+      
       <ParallaxLayer speed={0.3}>
         <About />
       </ParallaxLayer>
-      <Models />
+      
+      {/* MONO-style statement */}
+      <section className="section mono-statement mono-statement-small">
+        <ScrollingText
+          text="Eco-Responsible. Tropical. Designed for Life."
+          delay={0.1}
+        />
+      </section>
+      
       <ArchitectureSection />
+      <Models />
       <Features />
       <Gallery />
       <Stats />
       <Testimonials />
+      
+      {/* MONO-style closing statement */}
+      <section className="section mono-statement mono-closing">
+        <ScrollingText
+          text="A home that combines contemporary design with Filipino heritage — built for those who refuse to choose between modern comfort and cultural identity."
+          delay={0.06}
+        />
+      </section>
+      
       <Contact />
       <Footer />
     </>
